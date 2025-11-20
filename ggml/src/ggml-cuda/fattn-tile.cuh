@@ -752,7 +752,7 @@ static __global__ void flash_attn_tile(
     if (
 #ifdef GGML_USE_WMMA_FATTN
             // On CUDA WMMA builds, prune some TILE variants to reduce compile time/binary size.
-            (ncols2 != 1 && DV != 40 && DV != 64 && DV != 128 && DV != 256 && DV != 512) ||
+            (ncols2 != 1 && DV != 40 && DV != 64 && DV != 72 && DV != 128 && DV != 256 && DV != 512) ||
 #endif // GGML_USE_WMMA_FATTN
             (use_logit_softcap && !(DV == 128 || DV == 256))
     ) {

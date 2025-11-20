@@ -2,8 +2,27 @@
 #include "sumrows.cuh"
 
 #ifdef GGML_CUDA_USE_CUB
+
+#if defined(GGML_USE_HIP)
+// Workaround for gfx*-generic
+#if defined(__gfx10_1_generic__)
+#define __gfx1010__ __gfx10_1_generic__
+#elif defined(__gfx10_3_generic__)
+#define __gfx1030__ __gfx10_3_generic__
+#elif defined(__gfx11_generic__)
+#define __gfx1100__ __gfx11_generic__
+#elif defined(__gfx12_generic__)
+#define __gfx1201__ __gfx12_generic__
+#endif
+
+#include <hipcub/hipcub.hpp>
+using namespace hipcub;
+#else
 #include <cub/cub.cuh>
 using namespace cub;
+
+#endif // GGML_USE_HIP
+
 #endif  // GGML_CUDA_USE_CUB
 
 #include <cstdint>
@@ -16,7 +35,6 @@ void sum_f32_cuda(ggml_cuda_pool & pool, const float * x, float * dst, const int
     DeviceReduce::Sum(tmp_alloc.ptr, tmp_size, x, dst, ne, stream);
 #else
     // Use (inefficient) sum_rows implementation as a fallback.
-    // For AMD there is rocPRIM which could be used as a drop-in replacement via hipcub but this would require C++11 -> C++14.
     sum_rows_f32_cuda(x, dst, ne, 1, stream);
     GGML_UNUSED(pool);
 #endif // GGML_CUDA_USE_CUB
